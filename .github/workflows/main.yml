@@ -4,28 +4,34 @@ on:
     branches: [ main ]
   schedule:
     - cron: "13 */8 * * *"
+
 jobs:
   BingWallPaperAutoDownload:
     runs-on: ubuntu-latest
     steps:
       - name: 'Checkout codes'
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
+
       - name: 'Set python'
-        uses: actions/setup-python@v2
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.8'
+          python-version: '3.11'
+
       - name: 'Install dependencies'
         run: python -m pip install --upgrade requests
+
       - name: 'Start Download'
         run: python main.py
+
       - name: 'Commit files'
         run: |
           git config --global user.email "63337106+joengit@users.noreply.github.com"
-          git config --local user.name "joengit"
+          git config --global user.name "joengit"
           git add -A
-          git commit -m "Auto Download Bing Wallpaper." -a
-      - name: Push changes
-        uses: ad-m/github-push-action@master
+          git diff --cached --quiet || git commit -m "Auto Download Bing Wallpaper."
+
+      - name: 'Push changes'
+        uses: ad-m/github-push-action@v0.8.0
         with:
           github_token: ${{ secrets.PERSON_TOKEN }}
           branch: 'main'
